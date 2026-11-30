@@ -7,6 +7,9 @@ import { useGSAP } from "@gsap/react";
 import HeroOrb from "./HeroOrb";
 import { Avatar, Footer, Icon, Nav } from "./ui";
 
+/** Percentage with fixed decimals, so server and browser render the exact same style value. */
+const pct = (v) => `${v.toFixed(3)}%`;
+
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /* ------------------------------------------------------------------ content */
@@ -274,7 +277,7 @@ function StepVisual({ kind }) {
             <span
               key={ic}
               className="absolute grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl border border-white/10 bg-[#141622] text-slate-200"
-              style={{ left: `${50 + 50 * Math.cos((a * Math.PI) / 180)}%`, top: `${50 + 50 * Math.sin((a * Math.PI) / 180)}%` }}
+              style={{ left: pct(50 + 50 * Math.cos((a * Math.PI) / 180)), top: pct(50 + 50 * Math.sin((a * Math.PI) / 180)) }}
             >
               <Icon name={ic} className="size-5" />
             </span>
@@ -585,7 +588,7 @@ export default function LumoraHome() {
                 {items.map(([ic, label], i) => {
                   const a = (i / items.length) * Math.PI * 2;
                   return (
-                    <span key={label} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + r * Math.cos(a)}%`, top: `${50 + r * Math.sin(a)}%` }}>
+                    <span key={label} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: pct(50 + r * Math.cos(a)), top: pct(50 + r * Math.sin(a)) }}>
                       <span className="lu-orbit-item flex flex-col items-center gap-1.5">
                         <span className="grid size-12 place-items-center rounded-2xl border border-white/10 bg-[#121420] text-slate-200 shadow-lg">
                           <Icon name={ic} className="size-5" />

@@ -318,12 +318,18 @@ export default function ParticleField() {
       const layout = (i) => LAYOUT[Math.min(i, LAYOUT.length - 1)];
 
       // Fractional scene index from scroll position, e.g. 2.4 = 40% of the way from scene 2 to 3.
+      // A scene's shape is complete when its top reaches the top of the screen. The last
+      // scenes may be too short to ever get there, so their points are capped at the
+      // bottom of the page: the final shape is always complete when you reach the end.
       const sceneFloat = () => {
         const y = window.scrollY;
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        const at = (k) => Math.min(secs[k].offsetTop, end);
         let i = 0;
-        for (let k = 0; k < secs.length; k++) if (secs[k].offsetTop <= y) i = k;
+        for (let k = 0; k < secs.length; k++) if (at(k) <= y) i = k;
         if (i >= secs.length - 1) return Math.max(0, secs.length - 1);
-        const a = secs[i].offsetTop, b = secs[i + 1].offsetTop;
+        const a = at(i), b = at(i + 1);
+        if (b <= a) return i + 1;
         return i + Math.min(1, Math.max(0, (y - a) / (b - a)));
       };
 

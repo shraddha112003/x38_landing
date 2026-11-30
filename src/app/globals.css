@@ -17,8 +17,7 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-snap-type: y mandatory; scroll-behavior: smooth; background: var(--bg); }
-@media (max-width: 760px), (max-height: 720px) { html { scroll-snap-type: y proximity; } }
+html { scroll-behavior: smooth; background: var(--bg); }
 body {
   margin: 0;
   background: radial-gradient(120% 80% at 75% 20%, #1b1a1d 0%, var(--bg) 55%) fixed;
@@ -57,6 +56,13 @@ a { color: inherit; }
 nav.top { display: flex; align-items: center; gap: 26px; font-size: 15px; }
 nav.top a { text-decoration: none; color: var(--mute); transition: color 0.2s; }
 nav.top a:hover { color: var(--ink); }
+nav.top a, .btn { white-space: nowrap; }
+/* Tablets: tighter menu so it stays on one line. */
+@media (max-width: 1080px) {
+  nav.top { gap: 18px; font-size: 14px; }
+  nav.top .btn { padding: 0 16px; }
+  .logo small { display: none; }
+}
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -80,13 +86,19 @@ nav.top .btn { color: #140805; }
 
 /* ---------- scenes ---------- */
 main { position: relative; z-index: 5; }
+/* Sections are as tall as their content (the hero stays full screen).
+   --gap is the space above and below each section's content. */
 .scene {
-  position: relative; min-height: 100vh; min-height: 100svh; scroll-snap-align: start;
-  display: flex; align-items: center; padding: 110px max(6vw, 18px) 70px; overflow: hidden;
+  --gap: clamp(64px, 10vh, 112px);
+  position: relative; display: flex; align-items: center;
+  padding: var(--gap) max(6vw, 18px); overflow: hidden;
+  scroll-margin-top: 24px; /* menu links: land just below the top, clear of the header */
 }
+.hero { min-height: 100vh; min-height: 100svh; padding-top: 110px; padding-bottom: 110px; }
+.contact { padding-bottom: calc(var(--gap) + 40px); } /* room for the footer */
 .inner {
   width: min(1240px, 100%); margin: 0 auto;
-  transform: translateY(calc(var(--r, 0) * 10vh));
+  transform: translateY(calc(var(--r, 0) * 6vh));
   opacity: calc(1 - var(--a, 0));
 }
 .col { max-width: min(720px, 60%); }
@@ -396,13 +408,13 @@ html.modal-open { overflow: hidden; }
 }
 @media (max-width: 760px) {
   nav.top a:not(.btn) { display: none; }
-  .scene { padding: 96px 18px 64px; align-items: flex-start; }
+  .scene { --gap: 60px; padding-inline: 18px; align-items: flex-start; }
   .grid, .grid.three, .pillars, .steps, .contact .inner, .lead-form { grid-template-columns: minmax(0, 1fr); }
   .steps::before, .steps::after { display: none; }
   .card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 14px; align-items: start; padding: 16px; }
   .card .vis { grid-row: span 2; height: 52px; margin: 4px 0 0; }
   .ghost { font-size: 34vw; }
-  .hero { align-items: flex-end; padding-bottom: 110px; }
+  .hero { align-items: flex-end; padding-top: 96px; padding-bottom: 110px; }
   .logo small { display: none; }
   .work-grid { grid-template-columns: minmax(0, 1fr); }
   .touch { order: -1; } /* heading first on phones */

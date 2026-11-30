@@ -1,5 +1,5 @@
 /**
- * A full-screen snapping scene. ScrollChrome adds the `on` class (reveal) and the
+ * A page section (the hero is full screen; the rest fit their content). ScrollChrome adds the `on` class (reveal) and the
  * --r / --a CSS variables (parallax) to every `.scene` on the page.
  *
  * `outside` renders after `.inner`, pinned to the scene itself rather than moving with

@@ -16,15 +16,14 @@ export default function ScrollChrome() {
     const scenes = [...document.querySelectorAll(".scene")];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // A scene counts as "in view" once it crosses the middle band of the viewport.
-    // This works for scenes taller than the screen too (e.g. stacked cards on phones).
+    // A section reveals as soon as its top is a little way into the screen.
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) e.target.classList.add("on");
         });
       },
-      { rootMargin: "-40% 0px -40% 0px" },
+      { rootMargin: "0px 0px -18% 0px" },
     );
     scenes.forEach((s) => io.observe(s));
 
@@ -38,10 +37,14 @@ export default function ScrollChrome() {
       setSolid(window.scrollY > 40);
       if (!reduce) {
         scenes.forEach((s) => {
-          const r = s.getBoundingClientRect().top / H;
-          const c = Math.max(-1.2, Math.min(1.2, r));
-          s.style.setProperty("--r", c.toFixed(3));
-          s.style.setProperty("--a", Math.max(0, Math.min(1, Math.abs(c) - 0.35)).toFixed(3));
+          const { top, bottom } = s.getBoundingClientRect();
+          // --r: > 0 while the section comes up from below, < 0 once its end leaves at the top.
+          // Measured from its bottom edge when leaving, so tall sections never fade mid-read.
+          const r = top > 0 ? Math.min(1.2, top / H) : Math.max(-1.2, Math.min(0, bottom / H - 0.5));
+          // --a: how much it fades (only near the very bottom or top of the screen).
+          const a = r > 0 ? r - 0.6 : -r - 0.15;
+          s.style.setProperty("--r", r.toFixed(3));
+          s.style.setProperty("--a", Math.max(0, Math.min(1, a)).toFixed(3));
         });
       }
       ticking = false;
