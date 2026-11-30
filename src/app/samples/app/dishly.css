@@ -1,0 +1,51 @@
+/* Dishly sample — app-style animations. */
+
+/* Auto-sliding offers carousel (3 slides, 4s each) */
+.dl-slides { width: 300%; animation: dl-slides 12s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
+@keyframes dl-slides {
+  0%, 28% { transform: translateX(0); }
+  33%, 61% { transform: translateX(-33.333%); }
+  66%, 94% { transform: translateX(-66.666%); }
+  100% { transform: translateX(0); }
+}
+.dl-dot { width: 6px; opacity: 0.45; animation: dl-dot 12s infinite; }
+.dl-dot:nth-child(2) { animation-delay: 4s; }
+.dl-dot:nth-child(3) { animation-delay: 8s; }
+@keyframes dl-dot { 0%, 28% { width: 20px; opacity: 1; } 33%, 100% { width: 6px; opacity: 0.45; } }
+
+/* Photo shimmer while images load */
+.dl-shimmer { position: relative; overflow: hidden; }
+.dl-shimmer::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: dl-shine 2.6s ease-in-out infinite;
+}
+@keyframes dl-shine { 60%, 100% { transform: translateX(100%); } }
+
+/* Gentle zoom on photos as cards come into view */
+[data-reveal] .dl-zoom img { transform: scale(1.12); transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-reveal].in .dl-zoom img { transform: scale(1); }
+
+/* Bottom bars slide up after the page opens */
+.dl-slide-up { animation: dl-up 0.7s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes dl-up { from { transform: translateY(130%); } }
+
+/* Heart pulse */
+.dl-heart { animation: dl-heart 2.4s ease-in-out infinite; }
+@keyframes dl-heart { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.25); } 90% { transform: scale(0.95); } }
+
+/* Scroll-linked effects (Chrome/Edge/Safari 26+). Without support, the page simply stays static. */
+.dl-appbar { display: none; }
+@supports (animation-timeline: scroll()) {
+  .dl-parallax { animation: dl-parallax linear both; animation-timeline: scroll(root); animation-range: 0 340px; }
+  @keyframes dl-parallax { to { transform: translateY(110px) scale(1.15); filter: brightness(0.6); } }
+
+  .dl-tabs { top: 80px; } /* sit below the compact app bar */
+  .dl-appbar { display: flex; opacity: 0; transform: translateY(-100%); animation: dl-appbar linear both; animation-timeline: scroll(root); animation-range: 230px 300px; }
+  @keyframes dl-appbar { to { opacity: 1; transform: none; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-slides, .dl-dot, .dl-shimmer::after, .dl-heart, .dl-slide-up, .dl-parallax { animation: none !important; }
+  [data-reveal] .dl-zoom img { transform: none; }
+}

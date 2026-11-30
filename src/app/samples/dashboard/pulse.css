@@ -1,0 +1,44 @@
+/* Pulseboard sample — dashboard effects. */
+
+/* Animated gradient border for highlight cards */
+.pb-glow { position: relative; isolation: isolate; }
+.pb-glow::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px;
+  background: conic-gradient(from var(--pb-a, 0deg), rgba(167, 139, 250, 0.9), rgba(52, 211, 153, 0.5), rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.9));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: pb-spin 6s linear infinite;
+}
+@property --pb-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes pb-spin { to { --pb-a: 360deg; } }
+
+/* Soft glow behind KPI cards */
+.pb-kpi { position: relative; overflow: hidden; }
+.pb-kpi::after {
+  content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%;
+  background: var(--pb-c, #a78bfa); opacity: 0.12; filter: blur(30px); pointer-events: none;
+}
+
+/* AI copilot lines writing themselves */
+.pb-write { clip-path: inset(0 100% 0 0); animation: pb-write 12s steps(40, end) infinite; }
+.pb-write:nth-child(2) { animation-delay: 1.4s; }
+.pb-write:nth-child(3) { animation-delay: 2.8s; }
+@keyframes pb-write { 0% { clip-path: inset(0 100% 0 0); } 14%, 88% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+
+/* Activity stream scrolling up */
+.pb-stream { animation: pb-stream 16s linear infinite; }
+@keyframes pb-stream { to { transform: translateY(-50%); } }
+
+/* Map: order arcs flowing towards the hub */
+.pb-arc { stroke-dasharray: 6 10; animation: pb-flow 1.6s linear infinite; }
+@keyframes pb-flow { to { stroke-dashoffset: -32; } }
+
+/* Heatmap cells fade in when the card is revealed */
+.pb-cell { opacity: 0; transform: scale(0.6); transition: opacity 0.5s, transform 0.5s; }
+.in .pb-cell { opacity: var(--o); transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-glow::before, .pb-write, .pb-stream, .pb-arc { animation: none !important; }
+  .pb-write { clip-path: none; }
+  .pb-cell { opacity: var(--o); transform: none; }
+}

@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# X38 AI Labs — landing page
 
-## Getting Started
+Next.js 16 (App Router, JavaScript) landing page with a scroll-driven Three.js particle background.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in your SMTP details
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    layout.js              Root layout, Archivo font (next/font), metadata
+    page.js                Composes the page from sections
+    globals.css            All design styles (Tailwind is also available)
+    api/contact/route.js   POST endpoint: validates the brief and emails it over SMTP
+  components/
+    ParticleField.jsx      Three.js particle cloud that morphs per scene
+    ScrollChrome.jsx       Header, progress bar, chapter rail, reveal + parallax logic
+    Scene.jsx              Full-screen section wrapper
+    SplitHeading.jsx       Word-by-word heading reveal
+    ServiceIcon.jsx        Animated SVG icon for each service
+    sections/              Hero, About, ServiceScene, Journey, Contact, ContactForm
+  lib/
+    content.js             All page copy: services, steps, pillars, scene list
+```
 
-## Learn More
+### Editing content
 
-To learn more about Next.js, take a look at the following resources:
+Text, services and process steps live in `src/lib/content.js`. Adding a service to a chapter
+there adds its card and its contact-form chip automatically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+If you add a whole new scene, also add a shape and a layout entry in
+`src/components/ParticleField.jsx` (shapes are matched to scenes by order).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Contact form (SMTP)
 
-## Deploy on Vercel
+The form posts to `/api/contact`, which sends the brief with Nodemailer. Set these in `.env.local`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variable | Example |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `587` (STARTTLS) or `465` (SSL) |
+| `SMTP_USER` / `SMTP_PASS` | SMTP login (for Gmail/Google Workspace use an App Password) |
+| `SMTP_FROM` | `"X38 AI Labs Website <you@yourdomain.com>"` |
+| `CONTACT_TO_EMAIL` | Inbox that receives messages (never shown on the site) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+If SMTP is not configured or sending fails, the form offers a WhatsApp chat with the message pre-filled.
+The visitor's address is set as Reply-To, so you can reply directly from your inbox.
+
+The phone numbers (`PHONE_NUMBERS`, used for calls and WhatsApp), office and Instagram details shown in "Get in touch" live in
+`CONTACT_CHANNELS` in `src/lib/content.js`.
